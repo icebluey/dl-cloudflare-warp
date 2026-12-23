@@ -1,0 +1,33 @@
+name: Download WARP
+on:
+  schedule:
+    - cron: '1 9 * * *'
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Setup
+        run: |
+          sudo /bin/rm -fr /tmp/*
+
+      - name: Download
+        run: sudo /bin/bash dl-cloudflare-warp.sh
+
+      - name: Generate release tag env
+        run: |
+          _release_ver="$(cat /tmp/_out/.version.txt)"
+          echo "_release_ver=v${_release_ver}" >> $GITHUB_ENV
+
+      - name: Upload files
+        uses: softprops/action-gh-release@v3
+        with:
+          tag_name: ${{ env._release_ver }}
+          files: |
+            /tmp/_out/*.deb
+            /tmp/_out/*.rpm
+            /tmp/_out/*.sha256
+            /tmp/_out/sha256sums.txt
+          overwrite_files: true
