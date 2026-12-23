@@ -57,6 +57,7 @@ find ./ -type f -iname '*cloudflare*.deb' -o -iname '*cloudflare*.rpm' | xargs -
 sleep 1
 cd /tmp/_out
 sha256sum -b *.deb *.rpm > sha256sums.txt
+find ./ -type f -iname '*cloudflare*.deb' -o -iname '*cloudflare*.rpm' | sed 's|^\./||g' | xargs -I '{}' bash -c "sha256sum -b '{}' > '{}'.sha256"
 /bin/ls -1 cloudflare-warp*_amd64_ub2604.deb | sed -e 's|.*cloudflare-warp_||g' -e 's|_amd.*||g' > .version.txt
 echo
 echo '  done'
